@@ -219,8 +219,11 @@ render();
 .dlist .del{background:none;color:#c0392b;font-size:14px;padding:0 10px;border-radius:10px}
 .dlist .del.sure{background:#c0392b;color:#fff}
 .dempty{color:var(--mut);text-align:center;padding:24px 8px;font-size:15px}
-.viewer{background:#2b2f2d;border-radius:20px;padding:10px;display:grid;gap:10px;justify-items:center}
-.viewer canvas,.viewer img{width:100%;height:auto;background:#fff;border-radius:6px;display:block}
+.sbody.vmode{padding:0;background:#3a3f3c;position:relative;overflow:hidden;display:flex}
+.vwrap{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior:contain}
+.vz{width:100%;padding:8px;display:grid;gap:8px}
+.vz img{width:100%;height:auto;background:#fff;display:block;box-shadow:0 2px 10px rgba(0,0,0,.35);user-select:none;-webkit-user-select:none}
+.vpage{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;font-size:13px;padding:5px 12px;border-radius:20px;pointer-events:none;white-space:nowrap}
 .vmsg{color:#fff;padding:30px;text-align:center}
 .lockbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;font-size:14px;color:var(--mut)}
 .lockbar button{border-radius:12px;padding:0 14px;background:light-dark(#e8f1ec,#1b3329);color:light-dark(#0e5a45,#bfe3d2);font-weight:600}
@@ -254,7 +257,7 @@ async function derive(pw){const base=await crypto.subtle.importKey("raw",new Tex
   return crypto.subtle.deriveKey({name:"PBKDF2",salt:hex(meta.salt),iterations:meta.iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"])}
 const kb=n=>n>1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB";
 async function list(){
-  back.hidden=true;title.textContent="Travel documents";
+  body.classList.remove("vmode");back.hidden=true;title.textContent="Travel documents";
   try{await loadMeta()}catch(e){body.innerHTML='<p class="dempty">Documents aren\'t saved on this phone yet. Open the app once with internet.</p>';return}
   if(!key){const k=await loadKey();if(k)await tryKey(k)}
   const docs=meta.docs;
@@ -262,20 +265,36 @@ async function list(){
    `<ul class="dlist">${docs.map((d,i)=>`<li><button class="open" data-i="${i}"><b>${key?"":"🔒 "}${esc(key&&names?names[i]:d.label)}</b><small>PDF · ${kb(d.size)}</small></button></li>`).join("")}</ul>`;
 }
 function ask(i){
-  want=i;back.hidden=false;title.textContent="Enter password";
+  body.classList.remove("vmode");want=i;back.hidden=false;title.textContent="Enter password";
   body.innerHTML=`<form class="pw" id="pwf"><label for="pwi">Family password</label><input id="pwi" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required><button class="add" type="submit">Unlock all documents</button><p class="perr" id="perr" role="alert"></p></form>`;
   setTimeout(()=>document.getElementById("pwi").focus(),50);
 }
 function libs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);return new Promise((res,rej)=>{const s=document.createElement("script");s.src=PDFJS+"pdf.min.js";s.onload=async()=>{try{const t=await (await fetch(PDFJS+"pdf.worker.min.js")).text();window.pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([t],{type:"text/javascript"}));res(window.pdfjsLib)}catch(e){rej(e)}};s.onerror=rej;document.head.appendChild(s)})}
 async function view(i){
   if(!key){ask(i);return}
-  const d=meta.docs[i];back.hidden=false;title.textContent=names[i];body.innerHTML='<div class="viewer" id="vw"><p class="vmsg">Opening…</p></div>';body.scrollTop=0;
-  const vw=document.getElementById("vw");
-  try{const j=await (await fetch("docs/"+d.f)).json();const raw=Uint8Array.from(atob(j.d),c=>c.charCodeAt(0));const buf=await dec(raw.buffer);const lib=await libs();const pdf=await lib.getDocument({data:new Uint8Array(buf)}).promise;vw.innerHTML="";
-    const W=Math.min(vw.clientWidth-20,1000)*(window.devicePixelRatio||1);
-    for(let p=1;p<=pdf.numPages;p++){const pg=await pdf.getPage(p);const v0=pg.getViewport({scale:1});const vp=pg.getViewport({scale:W/v0.width});
-      const cv=document.createElement("canvas");cv.width=vp.width;cv.height=vp.height;vw.appendChild(cv);await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise}
-  }catch(e){vw.innerHTML='<p class="vmsg">Couldn\'t open this document. Open the app once with internet so everything is saved, then try again.</p>'}
+  const d=meta.docs[i];back.hidden=false;title.textContent=names[i];
+  body.classList.add("vmode");body.innerHTML='<div class="vwrap" id="vwrap"><div class="vz" id="vz"><p class="vmsg">Opening…</p></div></div><div class="vpage" id="vpage" hidden></div>';
+  const wrap=document.getElementById("vwrap"),vz=document.getElementById("vz"),ind=document.getElementById("vpage");
+  let z=1,n=0;
+  const setZ=(nz,fx,fy)=>{nz=Math.max(1,Math.min(4,nz));const r=wrap.getBoundingClientRect();fx=fx??r.width/2;fy=fy??r.height/2;
+    const cx=(wrap.scrollLeft+fx)/z,cy=(wrap.scrollTop+fy)/z;z=nz;vz.style.width=(z*100)+"%";wrap.scrollLeft=cx*z-fx;wrap.scrollTop=cy*z-fy;};
+  let p0=null,lastTap=0;
+  const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  wrap.addEventListener("touchstart",e=>{if(e.touches.length===2){const r=wrap.getBoundingClientRect();p0={d:dist(e.touches),z,fx:(e.touches[0].clientX+e.touches[1].clientX)/2-r.left,fy:(e.touches[0].clientY+e.touches[1].clientY)/2-r.top}}
+    else if(e.touches.length===1){const now=Date.now();if(now-lastTap<300){const r=wrap.getBoundingClientRect();setZ(z>1.2?1:2.5,e.touches[0].clientX-r.left,e.touches[0].clientY-r.top);e.preventDefault();lastTap=0}else lastTap=now}},{passive:false});
+  wrap.addEventListener("touchmove",e=>{if(p0&&e.touches.length===2){e.preventDefault();setZ(p0.z*dist(e.touches)/p0.d,p0.fx,p0.fy)}},{passive:false});
+  wrap.addEventListener("touchend",e=>{if(e.touches.length<2)p0=null});
+  wrap.addEventListener("dblclick",e=>{const r=wrap.getBoundingClientRect();setZ(z>1.2?1:2.5,e.clientX-r.left,e.clientY-r.top)});
+  ["gesturestart","gesturechange"].forEach(t=>wrap.addEventListener(t,e=>e.preventDefault()));
+  wrap.addEventListener("scroll",()=>{if(!n)return;const imgs=vz.querySelectorAll("img");const mid=wrap.scrollTop+wrap.clientHeight/2;let k=1;imgs.forEach((im,ix)=>{if(im.offsetTop<=mid)k=ix+1});ind.textContent=`Page ${k} of ${n}`});
+  try{const j=await (await fetch("docs/"+d.f)).json();const raw=Uint8Array.from(atob(j.d),c=>c.charCodeAt(0));const buf=await dec(raw.buffer);const lib=await libs();const pdf=await lib.getDocument({data:new Uint8Array(buf)}).promise;
+    vz.innerHTML="";n=pdf.numPages;if(n>1){ind.hidden=false;ind.textContent=`Page 1 of ${n}`}
+    const target=Math.min(wrap.clientWidth*(window.devicePixelRatio||1)*2,2200);
+    for(let p=1;p<=n;p++){const pg=await pdf.getPage(p);const v0=pg.getViewport({scale:1});const vp=pg.getViewport({scale:target/v0.width});
+      const cv=document.createElement("canvas");cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
+      const blob=await new Promise(r=>cv.toBlob(r,"image/jpeg",0.9));cv.width=cv.height=0;
+      if(!document.body.contains(vz))return;const im=document.createElement("img");im.alt=`Page ${p}`;im.src=URL.createObjectURL(blob);vz.appendChild(im)}
+  }catch(e){vz.innerHTML='<p class="vmsg">Couldn\'t open this document. Open the app once with internet so everything is saved, then try again.</p>'}
 }
 window.openDocs=()=>{sheet.hidden=false;list()};
 document.getElementById("docbtn").onclick=window.openDocs;
