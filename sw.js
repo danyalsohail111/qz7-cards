@@ -1,5 +1,5 @@
-const CACHE="umrah-v6";
-const FILES=["./","index.html","manifest.json","manifest.json?v=5","icon-192.png?v=5","icon-512.png?v=5","icon-maskable.png?v=5","apple-touch-icon.png?v=5","icon-192.png","icon-512.png","icon-maskable.png","apple-touch-icon.png"];
+const CACHE="umrah-v7";
+const FILES=["./","index.html","manifest.json","manifest.json?v=6","icon-192.png?v=6","icon-512.png?v=6","icon-maskable.png?v=6","apple-touch-icon.png?v=6","icon-192.png","icon-512.png","icon-maskable.png","apple-touch-icon.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{
