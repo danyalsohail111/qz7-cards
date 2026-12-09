@@ -219,6 +219,14 @@ render();
 .dlist .del{background:none;color:#c0392b;font-size:14px;padding:0 10px;border-radius:10px}
 .dlist .del.sure{background:#c0392b;color:#fff}
 .dempty{color:var(--mut);text-align:center;padding:24px 8px;font-size:15px}
+.sheet.vfull{background:#000;padding:0}
+.sheet.vfull .shead{position:absolute;top:0;left:0;right:0;z-index:2;max-width:none;margin:0;padding:max(10px,env(safe-area-inset-top)) 12px 10px;background:rgba(20,20,20,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.sheet.vfull .shead h2{font-size:16px;font-weight:600}
+.sheet.vfull .shead button{background:rgba(255,255,255,.16);min-height:40px}
+.sheet.vfull .sbody{margin:0;max-width:none;border-radius:0;background:#000}
+.sheet.vfull .vz{padding:calc(max(10px,env(safe-area-inset-top)) + 62px) 0 calc(env(safe-area-inset-bottom) + 56px);gap:10px}
+.sheet.vfull .vz img{box-shadow:none}
+.sheet.vfull .vpage{bottom:calc(env(safe-area-inset-bottom) + 14px)}
 .sbody.vmode{padding:0;background:#3a3f3c;position:relative;overflow:hidden;display:flex}
 .vwrap{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior:contain}
 .vz{width:100%;padding:8px;display:grid;gap:8px}
@@ -257,7 +265,7 @@ async function derive(pw){const base=await crypto.subtle.importKey("raw",new Tex
   return crypto.subtle.deriveKey({name:"PBKDF2",salt:hex(meta.salt),iterations:meta.iter,hash:"SHA-256"},base,{name:"AES-GCM",length:256},false,["decrypt"])}
 const kb=n=>n>1048576?(n/1048576).toFixed(1)+" MB":Math.max(1,Math.round(n/1024))+" KB";
 async function list(){
-  body.classList.remove("vmode");back.hidden=true;title.textContent="Travel documents";
+  body.classList.remove("vmode");sheet.classList.remove("vfull");back.hidden=true;title.textContent="Travel documents";
   try{await loadMeta()}catch(e){body.innerHTML='<p class="dempty">Documents aren\'t saved on this phone yet. Open the app once with internet.</p>';return}
   if(!key){const k=await loadKey();if(k)await tryKey(k)}
   const docs=meta.docs;
@@ -265,7 +273,7 @@ async function list(){
    `<ul class="dlist">${docs.map((d,i)=>`<li><button class="open" data-i="${i}"><b>${key?"":"🔒 "}${esc(key&&names?names[i]:d.label)}</b><small>PDF · ${kb(d.size)}</small></button></li>`).join("")}</ul>`;
 }
 function ask(i){
-  body.classList.remove("vmode");want=i;back.hidden=false;title.textContent="Enter password";
+  body.classList.remove("vmode");sheet.classList.remove("vfull");want=i;back.hidden=false;title.textContent="Enter password";
   body.innerHTML=`<form class="pw" id="pwf"><label for="pwi">Family password</label><input id="pwi" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required><button class="add" type="submit">Unlock all documents</button><p class="perr" id="perr" role="alert"></p></form>`;
   setTimeout(()=>document.getElementById("pwi").focus(),50);
 }
@@ -273,7 +281,7 @@ function libs(){if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);retur
 async function view(i){
   if(!key){ask(i);return}
   const d=meta.docs[i];back.hidden=false;title.textContent=names[i];
-  body.classList.add("vmode");body.innerHTML='<div class="vwrap" id="vwrap"><div class="vz" id="vz"><p class="vmsg">Opening…</p></div></div><div class="vpage" id="vpage" hidden></div>';
+  body.classList.add("vmode");sheet.classList.add("vfull");body.innerHTML='<div class="vwrap" id="vwrap"><div class="vz" id="vz"><p class="vmsg">Opening…</p></div></div><div class="vpage" id="vpage" hidden></div>';
   const wrap=document.getElementById("vwrap"),vz=document.getElementById("vz"),ind=document.getElementById("vpage");
   let z=1,n=0;
   const setZ=(nz,fx,fy)=>{nz=Math.max(1,Math.min(4,nz));const r=wrap.getBoundingClientRect();fx=fx??r.width/2;fy=fy??r.height/2;
@@ -298,7 +306,7 @@ async function view(i){
 }
 window.openDocs=()=>{sheet.hidden=false;list()};
 document.getElementById("docbtn").onclick=window.openDocs;
-document.getElementById("dclose").onclick=()=>{sheet.hidden=true};
+document.getElementById("dclose").onclick=()=>{sheet.hidden=true;sheet.classList.remove("vfull");body.classList.remove("vmode")};
 back.onclick=list;
 body.addEventListener("click",async e=>{
   if(e.target.closest("#dlock")){key=null;names=null;await forget();list();return}
