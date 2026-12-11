@@ -462,7 +462,7 @@ body.addEventListener("click",async e=>{
     if(ok){S.lastBackup=Date.now();save()}render();return}
   if(e.target.closest("#xdet")){showDet=!showDet;render();return}
   if(e.target.closest("#ximpb")){showImp=!showImp;render();return}
-  if(e.target.closest("#xdoimp")){const v=document.getElementById("ximp").value;const m=v.match(/UMRAHEXP:([A-Za-z0-9+/=]+)/);
+  if(e.target.closest("#xdoimp")){const v=document.getElementById("ximp").value;const all=[...v.matchAll(/UMRAHEXP:([A-Za-z0-9+/=]+)/g)];const m=all.length?all[all.length-1]:null;
     if(!m){msg="Couldn't find expense data in that text.";render();return}
     try{const d=JSON.parse(decodeURIComponent(escape(atob(m[1]))));/* lastBy stays per phone */const have=new Set(S.items.map(x=>x.id));let n=0;
       for(const x of d.items||[])if(x&&x.id&&!have.has(x.id)&&typeof x.amt==="number"){S.items.push({id:String(x.id),t:+x.t||Date.now(),amt:x.amt,cur:x.cur==="PKR"?"PKR":"SAR",cat:CATS.includes(x.cat)?x.cat:"Other",by:(x.by===ALL||PEOPLE.includes(x.by))?x.by:PEOPLE[0],split:(x.split||[]).filter(p=>PEOPLE.includes(p)),note:String(x.note||"").slice(0,80)});n++}
