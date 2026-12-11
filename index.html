@@ -37,6 +37,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 header{padding:14px 16px 6px;color:#fff;max-width:720px;width:100%;margin:0 auto}
 h1{margin:0;font-size:22px;line-height:1.1;font-weight:700}
 .top{display:flex;align-items:center;gap:10px}.tt{flex:1;min-width:0}
+.topb{display:flex;gap:6px;flex:none}
 .docbtn{flex:none;border-radius:12px;padding:0 12px;background:#fff;color:#0e5a45;font-weight:700;font-size:14px;line-height:1.15;max-width:7em;padding-block:4px}
 .sub{margin:2px 0 0;font-size:13px;opacity:.8}
 .seg{display:flex;gap:6px;margin-top:12px;background:rgba(0,0,0,.18);border-radius:14px;padding:4px}
@@ -52,7 +53,7 @@ h1{margin:0;font-size:22px;line-height:1.1;font-weight:700}
 </style>
 <header>
   <div class="top"><div class="tt"><h1>Umrah cards</h1>
-  <p class="sub">Madinah Days 1–3 · Makkah Days 3–7</p></div><button class="docbtn" id="docbtn">Travel documents</button></div>
+  <p class="sub">Madinah Days 1–3 · Makkah Days 3–7</p></div><div class="topb"><button class="docbtn" id="xbtn">Expenses</button><button class="docbtn" id="docbtn">Travel documents</button></div></div>
   <div class="seg" role="group" aria-label="Card type">
     <button data-k="step" aria-pressed="true">Journey</button>
     <button data-k="dua" aria-pressed="false">Duas</button>
@@ -321,6 +322,163 @@ body.addEventListener("submit",async e=>{
 if(navigator.onLine)setTimeout(()=>{libs().catch(()=>{});loadMeta().then(m=>m.docs.forEach(d=>fetch("docs/"+d.f).catch(()=>{}))).catch(()=>{})},3000);
 }
 </script>
+<style>
+.xsum{display:grid;gap:10px;margin-bottom:14px}
+.xbig{background:#0e5a45;color:#fff;border-radius:16px;padding:14px 16px}
+.xbig small{display:block;opacity:.8;font-size:13px}
+.xbig b{display:block;font-size:32px;line-height:1.1;font-variant-numeric:tabular-nums}
+.xbig span{font-size:14px;opacity:.85}
+.xrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.xrow label{font-size:13px;color:var(--mut)}
+.xrate{width:6.5em;font:inherit;font-size:16px;min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 10px;background:light-dark(#fff,#0d1a15);color:var(--ink)}
+.xh{margin:16px 0 8px;font-size:16px}
+.xbars{display:grid;gap:6px}
+.xbar{display:grid;grid-template-columns:7.5em minmax(0,1fr) auto;gap:8px;align-items:center;font-size:14px}
+.xbar i{display:block;height:10px;border-radius:6px;background:var(--gold)}
+.xbar em{font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mut)}
+.xsettle{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.xsettle li{background:light-dark(#f3efe3,#0d1a15);border-radius:12px;padding:10px 12px;font-size:15px}
+.xform{display:grid;gap:10px;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:14px}
+.xform[hidden]{display:none}
+.xamt{display:flex;gap:8px}
+.xamt input{flex:1;font:inherit;font-size:26px;font-weight:700;min-height:52px;border-radius:12px;border:1px solid var(--line);padding:0 12px;background:light-dark(#fff,#0d1a15);color:var(--ink);font-variant-numeric:tabular-nums}
+.xnote{font:inherit;font-size:16px;min-height:44px;border-radius:12px;border:1px solid var(--line);padding:0 12px;background:light-dark(#fff,#0d1a15);color:var(--ink)}
+.xchips{display:flex;flex-wrap:wrap;gap:6px}
+.xchips button{border-radius:20px;padding:0 12px;min-height:38px;font-size:14px;background:light-dark(#eef4f0,#1b3329);color:var(--ink)}
+.xchips button[aria-pressed=true]{background:#0e5a45;color:#fff;font-weight:700}
+.xlab{font-size:13px;font-weight:700;color:var(--mut);margin-bottom:-4px}
+.xbtns{display:flex;gap:8px}
+.xbtns button{flex:1;border-radius:12px;font-weight:700}
+.xsave{background:#0e5a45;color:#fff}.xcancel{background:light-dark(#eef4f0,#1b3329);color:var(--ink)}
+.xdel{background:none;color:#c0392b}.xdel.sure{background:#c0392b;color:#fff}
+.xday{margin:14px 0 6px;font-size:13px;font-weight:700;color:var(--mut);display:flex;justify-content:space-between}
+.xlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.xlist button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;text-align:left;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:none;color:var(--ink)}
+.xlist b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xlist strong{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.xlist small{color:var(--mut);font-size:13px;grid-column:1/-1}
+.xtools{display:flex;gap:8px;margin-top:18px}
+.xtools button{flex:1;border-radius:12px;background:light-dark(#eef4f0,#1b3329);color:var(--ink);font-weight:600;font-size:14px}
+.ximp{width:100%;min-height:110px;font:inherit;font-size:14px;border-radius:12px;border:1px solid var(--line);padding:10px;background:light-dark(#fff,#0d1a15);color:var(--ink)}
+.xmsg{font-size:14px;color:var(--mut);min-height:1.2em;margin:6px 0 0}
+.xbak{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;border-radius:12px;padding:8px 12px;background:light-dark(#e9f5ee,#13301f);color:light-dark(#1f6b48,#9fd9b9)}
+.xbak span{flex:1;min-width:12em}
+.xbak.warn{background:light-dark(#fdf1dc,#3a2a0c);color:light-dark(#8a5a00,#f0c674)}
+.xbak button{border-radius:10px;padding:0 12px;min-height:38px;background:#b8892b;color:#fff;font-weight:700;font-size:14px}
+.xdet{width:100%;margin-top:12px;border-radius:12px;background:light-dark(#eef4f0,#1b3329);color:var(--ink);font-weight:700}
+.xdetbox{border:1px solid var(--line);border-radius:16px;padding:2px 14px 14px;margin-top:8px}
+</style>
+<div class="sheet" id="exp" hidden role="dialog" aria-label="Expenses">
+  <div class="shead"><h2>Expenses</h2><button id="xclose">Close</button></div>
+  <div class="sbody" id="xbody"></div>
+</div>
+<script>
+{
+const PEOPLE=["Danyal","Asfandyar","Perkha","Malghalara"];
+const ALL="All of us";
+const CATS=["Food","Transport","Hotel","Gifts & shopping","Zamzam","SIM & data","Other"];
+const K="umrahExpenses";
+const sheet=document.getElementById("exp"),body=document.getElementById("xbody");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+let S={rate:75,items:[]};
+try{const v=JSON.parse(localStorage.getItem(K)||"null");if(v&&Array.isArray(v.items))S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const persist=()=>{try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}};
+const whenLbl=t=>{const d=new Date(t),n=new Date();const same=d.toDateString()===n.toDateString();const y=new Date(n);y.setDate(n.getDate()-1);return (same?"today":d.toDateString()===y.toDateString()?"yesterday":d.toLocaleDateString("en-GB",{day:"numeric",month:"short"}))+" at "+timeLbl(t)};
+let form=null,delSure=false,showImp=false,showDet=false,msg="";
+const sar=x=>x.cur==="PKR"?x.amt/(S.rate||1):x.amt;
+const fS=n=>"SAR "+(Math.round(n*100)/100).toLocaleString("en",{maximumFractionDigits:2});
+const fP=n=>"PKR "+Math.round(n*(S.rate||0)).toLocaleString("en");
+const fAmt=x=>x.cur+" "+x.amt.toLocaleString("en",{maximumFractionDigits:2});
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const dayLbl=k=>{const [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})};
+const timeLbl=t=>new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+function settle(){
+  const bal=Object.fromEntries(PEOPLE.map(p=>[p,0]));
+  for(const x of S.items){const v=sar(x);if(!x.split||!x.split.length)continue;if(x.by===ALL)PEOPLE.forEach(p=>bal[p]+=v/PEOPLE.length);else bal[x.by]=(bal[x.by]||0)+v;const sh=v/x.split.length;x.split.forEach(p=>bal[p]=(bal[p]||0)-sh)}
+  const cr=[],db=[];for(const p of PEOPLE){const b=Math.round(bal[p]*100)/100;if(b>0.01)cr.push([p,b]);else if(b<-0.01)db.push([p,-b])}
+  cr.sort((a,b)=>b[1]-a[1]);db.sort((a,b)=>b[1]-a[1]);const out=[];let i=0,j=0;
+  while(i<db.length&&j<cr.length){const m=Math.min(db[i][1],cr[j][1]);out.push([db[i][0],cr[j][0],m]);db[i][1]-=m;cr[j][1]-=m;if(db[i][1]<0.01)i++;if(cr[j][1]<0.01)j++}
+  return out;
+}
+function bars(map){const e=Object.entries(map).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);const mx=e.length?e[0][1]:1;
+  return e.length?`<div class="xbars">${e.map(([k,v])=>`<div class="xbar"><span>${esc(k)}</span><i style="width:${Math.max(4,v/mx*100)}%"></i><em>${fS(v)}</em></div>`).join("")}</div>`:'<p class="xmsg">Nothing yet.</p>'}
+function chips(name,opts,sel,multi){return `<div class="xchips" data-g="${name}" data-m="${multi?1:0}">${opts.map(o=>`<button type="button" data-v="${esc(o)}" aria-pressed="${multi?sel.includes(o):sel===o}">${esc(o)}</button>`).join("")}</div>`}
+function render(){
+  const tot=S.items.reduce((a,x)=>a+sar(x),0),today=dayKey(Date.now());
+  const td=S.items.filter(x=>dayKey(x.t)===today).reduce((a,x)=>a+sar(x),0);
+  const byCat={},byPaid={},byShare={};
+  for(const x of S.items){const v=sar(x);byCat[x.cat]=(byCat[x.cat]||0)+v;byPaid[x.by===ALL?"All of us (shared)":x.by]=(byPaid[x.by===ALL?"All of us (shared)":x.by]||0)+v;
+    if(x.split&&x.split.length)x.split.forEach(p=>byShare[p]=(byShare[p]||0)+v/x.split.length);else if(x.by===ALL)PEOPLE.forEach(p=>byShare[p]=(byShare[p]||0)+v/PEOPLE.length);else byShare[x.by]=(byShare[x.by]||0)+v}
+  let h=`<div class="xsum"><div class="xbig"><small>Total spent</small><b>${fS(tot)}</b><span>${fP(tot)} · Today ${fS(td)}</span></div>
+   <div class="xrow"><label for="xrate">PKR per 1 SAR</label><input class="xrate" id="xrate" inputmode="decimal" value="${esc(S.rate)}"><span class="xmsg" style="margin:0">Set today's rate</span></div>${backupLine()}</div>`;
+  if(form){const f=form;h+=`<form class="xform" id="xform"><div class="xlab">${f.id?"Edit expense":"New expense"}</div>
+    <div class="xamt"><input id="xamt" inputmode="decimal" placeholder="0" value="${f.amt??""}" aria-label="Amount">${chips("cur",["SAR","PKR"],f.cur,false)}</div>
+    <div class="xlab">Category</div>${chips("cat",CATS,f.cat,false)}
+    <div class="xlab">Paid by</div>${chips("by",[ALL,...PEOPLE],f.by,false)}${f.by===ALL?'<p class="xmsg" style="margin:0">Paid from everyone\'s shared money.</p>':""}
+    <input class="xnote" id="xnote" placeholder="Note (optional)" value="${esc(f.note||"")}" aria-label="Note">
+    <p class="xmsg" id="xerr"></p>
+    <div class="xbtns">${f.id?`<button type="button" class="xdel${delSure?" sure":""}" id="xdel">${delSure?"Tap to confirm":"Delete"}</button>`:""}<button type="button" class="xcancel" id="xcancel">Cancel</button><button class="xsave" type="submit">Save</button></div></form>`}
+  else h+=`<button class="add" id="xadd">+ Add expense</button>`;
+  h+=`<button class="xdet" id="xdet" aria-expanded="${showDet}">${showDet?"Hide details":"Details"}</button>`;
+  if(showDet)h+=`<div class="xdetbox"><h3 class="xh">By category</h3>${bars(byCat)}<h3 class="xh">Paid by</h3>${bars(byPaid)}</div>`;
+  const days={};S.items.slice().sort((a,b)=>b.t-a.t).forEach(x=>(days[dayKey(x.t)]=days[dayKey(x.t)]||[]).push(x));
+  h+=`<h3 class="xh">All expenses</h3>`+(S.items.length?Object.entries(days).map(([k,xs])=>`<div class="xday"><span>${dayLbl(k)}</span><span>${fS(xs.reduce((a,x)=>a+sar(x),0))}</span></div><ul class="xlist">${xs.map(x=>`<li><button data-e="${esc(x.id)}"><b>${esc(x.note||x.cat)}</b><strong>${esc(fAmt(x))}</strong><small>${esc(x.cat)} · ${x.by===ALL?"paid by all of us":"paid by "+esc(x.by)} · ${timeLbl(x.t)}</small></button></li>`).join("")}</ul>`).join(""):'<p class="xmsg">No expenses yet. Tap “Add expense”.</p>');
+  h+=`<div class="xtools"><button id="xshare">Share list</button><button id="ximpb">Import</button></div>`;
+  if(showImp)h+=`<div style="margin-top:10px;display:grid;gap:8px"><textarea class="ximp" id="ximp" placeholder="Paste a shared expense list here"></textarea><button class="add" id="xdoimp">Merge into this phone</button></div>`;
+  h+=`<p class="xmsg" id="xmsg">${esc(msg)}</p>`;
+  body.innerHTML=h;msg="";
+}
+function backupLine(){
+  if(!S.items.length)return "";
+  const lb=S.lastBackup||0,fresh=S.items.filter(x=>x.t>lb||(x.u||0)>lb).length,old=!lb||Date.now()-lb>86400000;
+  const warn=old||fresh>0;
+  const txt=lb?`Last backed up ${whenLbl(lb)}`:"Not backed up yet";
+  const more=lb&&fresh?` · ${fresh} new or changed since`:"";
+  return `<div class="xbak${warn?" warn":""}"><span>${warn?"⚠︎ ":"✓ "}${txt}${more}</span>${warn?'<button id="xbaknow">Back up now</button>':""}</div>`;
+}
+function shareText(){
+  const tot=S.items.reduce((a,x)=>a+sar(x),0);
+  const lines=["Umrah expenses — total "+fS(tot)+" ("+fP(tot)+")"];
+  lines.push("");S.items.slice().sort((a,b)=>a.t-b.t).forEach(x=>lines.push(`${dayLbl(dayKey(x.t))} ${timeLbl(x.t)} · ${fAmt(x)} · ${x.cat}${x.note?" ("+x.note+")":""} · ${x.by}`));
+  const data=btoa(unescape(encodeURIComponent(JSON.stringify({rate:S.rate,items:S.items}))));
+  lines.push("","To merge on another phone, copy this whole message and tap Import:","UMRAHEXP:"+data);
+  return lines.join("\n");
+}
+window.openExpenses=()=>{persist();sheet.hidden=false;form=null;showImp=false;render()};
+document.getElementById("xclose").onclick=()=>{sheet.hidden=true};
+body.addEventListener("click",async e=>{
+  const c=e.target.closest(".xchips button");
+  if(c&&form){const g=c.parentElement.dataset.g,m=c.parentElement.dataset.m==="1",v=c.dataset.v;
+    form.amt=document.getElementById("xamt").value;form.note=document.getElementById("xnote").value;
+    if(m){form[g]=form[g].includes(v)?form[g].filter(x=>x!==v):[...form[g],v]}else form[g]=v;if(g==="by"&&v===ALL)form.split=[...PEOPLE];delSure=false;render();return}
+  if(e.target.closest("#xadd")){form={amt:"",cur:"SAR",cat:"Food",by:(S.lastBy===ALL||PEOPLE.includes(S.lastBy))?S.lastBy:ALL,split:[...PEOPLE],note:""};delSure=false;render();setTimeout(()=>{const el=document.getElementById("xamt");if(el)el.focus()},50);return}
+  if(e.target.closest("#xcancel")){form=null;render();return}
+  if(e.target.closest("#xdel")){if(!delSure){delSure=true;render();return}S.items=S.items.filter(x=>x.id!==form.id);S.delAt=Date.now();save();form=null;delSure=false;msg="Expense deleted.";render();return}
+  const it=e.target.closest("[data-e]");if(it){const x=S.items.find(y=>y.id===it.dataset.e);if(x){form={...x,split:[...(x.split||[])]};delSure=false;render();body.scrollTop=0}return}
+  if(e.target.closest("#xshare")||e.target.closest("#xbaknow")){const t=shareText();let done=false,ok=false;
+    try{if(navigator.share){await navigator.share({text:t});done=true;ok=true}}catch(x){if(x&&x.name==="AbortError")done=true}
+    if(!done){try{await navigator.clipboard.writeText(t);ok=true;msg="Copied. Paste it into WhatsApp to keep a backup."}catch(x){msg="Couldn't copy here."}}
+    if(ok){S.lastBackup=Date.now();save()}render();return}
+  if(e.target.closest("#xdet")){showDet=!showDet;render();return}
+  if(e.target.closest("#ximpb")){showImp=!showImp;render();return}
+  if(e.target.closest("#xdoimp")){const v=document.getElementById("ximp").value;const m=v.match(/UMRAHEXP:([A-Za-z0-9+/=]+)/);
+    if(!m){msg="Couldn't find expense data in that text.";render();return}
+    try{const d=JSON.parse(decodeURIComponent(escape(atob(m[1]))));/* lastBy stays per phone */const have=new Set(S.items.map(x=>x.id));let n=0;
+      for(const x of d.items||[])if(x&&x.id&&!have.has(x.id)&&typeof x.amt==="number"){S.items.push({id:String(x.id),t:+x.t||Date.now(),amt:x.amt,cur:x.cur==="PKR"?"PKR":"SAR",cat:CATS.includes(x.cat)?x.cat:"Other",by:(x.by===ALL||PEOPLE.includes(x.by))?x.by:PEOPLE[0],split:(x.split||[]).filter(p=>PEOPLE.includes(p)),note:String(x.note||"").slice(0,80)});n++}
+      save();showImp=false;msg=n?`Added ${n} expense${n>1?"s":""}.`:"Nothing new to add.";render()}catch(x){msg="That expense data couldn't be read.";render()}return}
+});
+body.addEventListener("submit",e=>{e.preventDefault();
+  const amt=parseFloat(String(document.getElementById("xamt").value).replace(/,/g,""));
+  if(!(amt>0)){document.getElementById("xerr").textContent="Enter an amount.";return}
+  const note=document.getElementById("xnote").value.trim().slice(0,80);
+  const x={id:form.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6),t:form.t||Date.now(),u:Date.now(),amt,cur:form.cur,cat:form.cat,by:form.by,split:form.split,note};
+  S.items=S.items.filter(y=>y.id!==x.id);S.items.push(x);if(!form.id)S.lastBy=x.by;save();persist();msg=form.id?"Expense updated.":"Expense added.";form=null;render();body.scrollTop=0;
+});
+body.addEventListener("change",e=>{if(e.target.id==="xrate"){const r=parseFloat(e.target.value);if(r>0){S.rate=r;save();render()}}});
+}
+</script>
+<script>document.getElementById("xbtn").onclick=()=>window.openExpenses&&window.openExpenses()</script>
 <script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 </body>
 </html>
