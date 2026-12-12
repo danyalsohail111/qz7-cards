@@ -727,6 +727,6 @@ card.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target=
 upd();setInterval(upd,20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)upd()});
 }
 </script>
-<script>if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+<script>if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!done){done=true;location.reload()}});addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}));document.addEventListener("visibilitychange",()=>{if(!document.hidden)navigator.serviceWorker.getRegistration().then(r=>r&&r.update()).catch(()=>{})})}</script>
 </body>
 </html>
