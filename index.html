@@ -561,6 +561,8 @@ body.qmode #chips,body.qmode #subs,body.qmode main,body.qmode nav.bar{display:no
 .qph{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--gold);font-size:14px;font-weight:700}
 .qph button{background:none;color:var(--mut);font-size:18px;min-width:44px}
 .qpop p{margin:2px 0 10px;font-size:16px;color:var(--ink)}
+.qpop .qtr{margin-top:-4px;font-style:italic;color:var(--mut);font-size:15px;border-top:1px dashed var(--line);padding-top:8px}
+.qpop{max-height:55vh;overflow-y:auto}
 .qpb{display:flex;gap:8px}.qpb button{flex:1;border-radius:12px;background:light-dark(#eef4f0,#1b3329);color:var(--ink);font-weight:600;font-size:14px}
 .qls{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .qls button{width:100%;display:grid;grid-template-columns:2.4em minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:none;color:var(--ink)}
@@ -590,7 +592,7 @@ const BIS="بِسۡمِ اللهِ الرَّحۡمٰنِ الرَّحِيۡمِ
 const K="umrahQuran";
 const wrap=document.getElementById("quran"),body=document.getElementById("qbody"),cont=document.getElementById("qcont");
 let mode="i",lastK="s";
-let Q=null,T=null,SS=[],loading=null;
+let Q=null,T=null,TR=null,SS=[],loading=null;
 let st={view:"m",g:0,bm:[]};try{Object.assign(st,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
 if(!Array.isArray(st.bm))st.bm=[];
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}Store.set(K,JSON.stringify(st))};
@@ -601,7 +603,7 @@ async function qrestore(){if(qrestored)return;qrestored=true;let has=false;try{h
 qrestore();
 let cur={s:1,p:1},sel=null;
 function load(){if(Q)return Promise.resolve();if(loading)return loading;
-  loading=fetch("quran-data.json").then(r=>r.json()).then(d=>{Q=d;let c=0;SS=Q.s.map(s=>{const o=c;c+=s[3];return o});SS.push(c)}).then(()=>fetch("quran-en.json").then(r=>r.ok?r.json():null).then(t=>{if(t&&t.a&&t.a.length===Q.a.length)T=t}).catch(()=>{}));
+  loading=fetch("quran-data.json").then(r=>r.json()).then(d=>{Q=d;let c=0;SS=Q.s.map(s=>{const o=c;c+=s[3];return o});SS.push(c)}).then(()=>fetch("quran-en.json").then(r=>r.ok?r.json():null).then(t=>{if(t&&t.a&&t.a.length===Q.a.length)T=t}).catch(()=>{})).then(()=>fetch("quran-tr.json").then(r=>r.ok?r.json():null).then(t=>{if(t&&t.a&&t.a.length===Q.a.length)TR=t}).catch(()=>{}));
   return loading}
 const surOf=g=>{let lo=0,hi=113;while(lo<hi){const m=(lo+hi+1)>>1;if(SS[m]<=g)lo=m;else hi=m-1}return lo+1};
 const pageOf=g=>{const P=Q.p;let lo=0,hi=P.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(P[m]-1<=g)lo=m;else hi=m-1}return lo+1};
@@ -619,7 +621,7 @@ function pop(g){
   let p=document.getElementById("qpop");if(!p){p=document.createElement("div");p.className="qpop";p.id="qpop";body.appendChild(p)}
   p.hidden=false;
   p.innerHTML=`<div class="qph"><span>${esc(nm(s)[1])} · Ayah ${a} · Page ${pageOf(g)}</span><button data-x="close" aria-label="Close">✕</button></div>
-   <p>${T?esc(T.a[g]):'<span style="color:var(--mut)">English translation will be added here soon.</span>'}</p>
+   <p>${T?esc(T.a[g]):'<span style="color:var(--mut)">English translation will be added here soon.</span>'}</p>${TR?`<p class="qtr">${esc(TR.a[g])}</p>`:""}
    <div class="qpb"><button data-x="bm">${bm?"★ Bookmarked":"☆ Bookmark"}</button><button data-x="sw">${st.view==="m"?"Open in surah view":"Show in mushaf"}</button></div>`;
 }
 function renderS(s,toG){
